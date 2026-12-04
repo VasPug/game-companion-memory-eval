@@ -43,6 +43,26 @@ python memory/summarize.py memory/new-results
 
 Each memory run starts with an empty notebook per model, episode, and repeat. After each batch the writer can add, replace, delete, or skip notes within 20 slots and 4,000 JSON characters. At a checkpoint a separate call selects up to four notes. The answerer sees those notes and three recent batches. Invalid edits leave the prior notebook in place. The saved configurations identify the exact model snapshots and runner hashes.
 
+## Run OpenRouter trials without application token caps
+
+The restored hosted runner covers Gemma 3 4B, DeepSeek V4.1 Flash 1017 and Liquid LFM3 1.7B on the original provider routes. It omits the old 800-token write, 160-token retrieval and 500-token answer limits from every API request, including full-history answers. Reasoning uses provider defaults with no explicit reasoning-token budget. Provider output limits and context windows still apply; generation is not literally unlimited.
+
+The 4,000-character notebook, 20 slots, four retrieved notes, questions and prompts remain the same. The archived GPT runner retains its original settings so its published logs remain verifiable. The table above reports the old capped runs; no new scores have been collected with this change.
+
+```sh
+python prepare_data.py
+python -m unittest discover -s openrouter
+python openrouter/experiment.py openrouter/new-results --dry-run
+```
+
+After setting `OPENROUTER_API_KEY` in the environment, run the following to make billable requests for all three models. Use a fresh result directory; configurations with different runner hashes cannot be resumed together.
+
+```sh
+python openrouter/experiment.py openrouter/new-results
+```
+
+Logs retain usage, finish status and the returned message, including unfinished content and any returned reasoning, so future cutoffs can be investigated. The runner still discards incomplete edits rather than applying partial JSON. Removing the application caps can increase generation time and cost. See [OpenRouter's output-budget documentation](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens).
+
 ## Data and attribution
 
 Transcript source: Revanth Rameshkumar and Peter Bailey, *Storytelling with Dialogue: A Critical Role Dungeons and Dragons Dataset* (ACL 2020), based on Critical Role and the CRTranscript community. The preparation script joins utterances into speaker-labelled turns and groups turns into batches. Episode transcripts are downloaded on demand. CRD3 and the transcript-derived material distributed here are covered by [CC BY-SA 4.0](data/CRD3-LICENSE.txt). [Pinned CRD3 source](https://github.com/RevanthRameshkumar/CRD3/tree/7fd4515eea411f0f9c5d0a03a8b6b8b2da464e81)

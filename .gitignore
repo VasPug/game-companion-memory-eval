@@ -7,3 +7,4 @@ __pycache__/
 /baseline/new-results*/
 /memory/new-results*/
 /memory/results/checkpoints.jsonl
+/openrouter/new-results*/
